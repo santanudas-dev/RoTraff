@@ -1,0 +1,31 @@
+{
+  "map": {
+    "searchPlaceholder": "গন্তব্য খুঁজুন",
+    "recenter": "পুনরায় কেন্দ্রীভূত করুন"
+  },
+  "routing": {
+    "fastestRoute": "সবচেয়ে দ্রুত রুট",
+    "ecoRoute": "ইকো রুট",
+    "alternativeRoute": "বিকল্প রুট",
+    "startNavigation": "নেভিগেশন শুরু করুন",
+    "recommended": "প্রস্তাবিত",
+    "eta": "প্রত্যাশিত সময়"
+  },
+  "reports": {
+    "reportIncident": "ঘটনা রিপোর্ট করুন",
+    "category": "বিভাগ",
+    "submit": "রিপোর্ট জমা দিন",
+    "stillThere": "এখনও আছে",
+    "notThere": "নেই"
+  },
+  "favorites": {
+    "home": "বাড়ি",
+    "office": "অফিস",
+    "setAsHome": "বাড়ি হিসেবে সেট করুন",
+    "setAsOffice": "অফিস হিসেবে সেট করুন"
+  },
+  "navigation": {
+    "end": "শেষ করুন",
+    "remaining": "বাকি"
+  }
+}

@@ -1,0 +1,2 @@
+export const AVERAGE_FUEL_CONSUMPTION_ML_PER_KM = 80;
+export const AVERAGE_CO2_GRAMS_PER_KM = 120;

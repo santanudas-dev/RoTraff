@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: hsl(var(--color-surface-base));
+  color: hsl(var(--color-text-primary));
+}

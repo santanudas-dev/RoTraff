@@ -1,0 +1,31 @@
+{
+  "map": {
+    "searchPlaceholder": "गंतव्य खोजें",
+    "recenter": "पुनः केंद्रित करें"
+  },
+  "routing": {
+    "fastestRoute": "सबसे तेज़ मार्ग",
+    "ecoRoute": "इको मार्ग",
+    "alternativeRoute": "वैकल्पिक मार्ग",
+    "startNavigation": "नेविगेशन शुरू करें",
+    "recommended": "अनुशंसित",
+    "eta": "अनुमानित समय"
+  },
+  "reports": {
+    "reportIncident": "घटना की रिपोर्ट करें",
+    "category": "श्रेणी",
+    "submit": "रिपोर्ट भेजें",
+    "stillThere": "अभी भी है",
+    "notThere": "नहीं है"
+  },
+  "favorites": {
+    "home": "घर",
+    "office": "ऑफ़िस",
+    "setAsHome": "घर के रूप में सेट करें",
+    "setAsOffice": "ऑफ़िस के रूप में सेट करें"
+  },
+  "navigation": {
+    "end": "समाप्त करें",
+    "remaining": "शेष"
+  }
+}

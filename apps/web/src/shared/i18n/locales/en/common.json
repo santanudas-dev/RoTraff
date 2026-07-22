@@ -1,0 +1,31 @@
+{
+  "map": {
+    "searchPlaceholder": "Search destination",
+    "recenter": "Recenter"
+  },
+  "routing": {
+    "fastestRoute": "Fastest Route",
+    "ecoRoute": "Eco Route",
+    "alternativeRoute": "Alternative Route",
+    "startNavigation": "Start Navigation",
+    "recommended": "Recommended",
+    "eta": "ETA"
+  },
+  "reports": {
+    "reportIncident": "Report an Incident",
+    "category": "Category",
+    "submit": "Submit Report",
+    "stillThere": "Still there",
+    "notThere": "Not there"
+  },
+  "favorites": {
+    "home": "Home",
+    "office": "Office",
+    "setAsHome": "Set as Home",
+    "setAsOffice": "Set as Office"
+  },
+  "navigation": {
+    "end": "End",
+    "remaining": "remaining"
+  }
+}

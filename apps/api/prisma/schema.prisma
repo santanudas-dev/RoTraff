@@ -1,0 +1,264 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+enum UserRole {
+  COMMUTER
+  TRUSTED_REPORTER
+  MODERATOR
+  ADMIN
+}
+
+enum AuthProviderType {
+  EMAIL
+  GOOGLE
+  PHONE
+}
+
+enum ReportCategory {
+  POTHOLE
+  WATERLOGGING
+  ACCIDENT
+  CONSTRUCTION
+  ILLEGAL_PARKING
+  SIGNAL_FAILURE
+  UNSAFE_ROAD
+  FLOOD
+}
+
+enum ReportStatus {
+  PENDING
+  VERIFIED
+  DISPUTED
+  EXPIRED
+  REMOVED_SPAM
+}
+
+enum RouteType {
+  FASTEST
+  ECO
+  ALTERNATIVE
+}
+
+enum PlaceLabel {
+  HOME
+  OFFICE
+  COLLEGE
+  OTHER
+}
+
+enum NotificationChannel {
+  PUSH
+  EMAIL
+  IN_APP
+}
+
+enum TrafficSeverity {
+  LOW
+  MODERATE
+  HEAVY
+  SEVERE
+}
+
+model User {
+  id                String            @id @default(uuid())
+  email             String?           @unique
+  phoneNumber       String?           @unique
+  fullName          String
+  avatarUrl         String?
+  role              UserRole          @default(COMMUTER)
+  authProvider      AuthProviderType
+  isPhoneVerified   Boolean           @default(false)
+  isEmailVerified   Boolean           @default(false)
+  preferredLanguage String            @default("en")
+
+  trustScore        Int               @default(0)
+  isBanned          Boolean           @default(false)
+  bannedReason      String?
+
+  reportsSubmitted    Report[]              @relation("ReportAuthor")
+  reportVerifications ReportVerification[]
+  favoritePlaces      FavoritePlace[]
+  savedRoutes         SavedRoute[]
+  tripHistory         Trip[]
+  notifications       NotificationLog[]
+  deviceTokens        DeviceToken[]
+
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  deletedAt         DateTime?
+
+  @@index([role])
+  @@map("users")
+}
+
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fcmToken  String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+model Address {
+  id              String   @id @default(uuid())
+  formattedText   String
+  landmark        String?
+  pinCode         String?
+  city            String
+  state           String
+  nearestMetro    String?
+  nearestBusStop  String?
+  nearestRailway  String?
+
+  location         Unsupported("geography(Point, 4326)")
+
+  favoritePlace     FavoritePlace?
+  reports           Report[]
+  routeOrigins      SavedRoute[]    @relation("RouteOrigin")
+  routeDestinations SavedRoute[]    @relation("RouteDestination")
+
+  createdAt       DateTime @default(now())
+
+  @@index([pinCode])
+  @@index([city, state])
+  @@map("addresses")
+}
+
+model Report {
+  id              String         @id @default(uuid())
+  authorId        String
+  author          User           @relation("ReportAuthor", fields: [authorId], references: [id])
+
+  category        ReportCategory
+  description     String?
+  status          ReportStatus   @default(PENDING)
+
+  addressId       String
+  address         Address        @relation(fields: [addressId], references: [id])
+  location        Unsupported("geography(Point, 4326)")
+
+  photoUrls       String[]
+  verifiedCount   Int            @default(0)
+  disputedCount   Int            @default(0)
+
+  verifications   ReportVerification[]
+
+  expiresAt       DateTime
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([category, status])
+  @@index([expiresAt])
+  @@map("reports")
+}
+
+model ReportVerification {
+  id         String   @id @default(uuid())
+  reportId   String
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  isUpvote   Boolean
+  createdAt  DateTime @default(now())
+
+  @@unique([reportId, userId])
+  @@map("report_verifications")
+}
+
+model SavedRoute {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  originId      String
+  origin        Address   @relation("RouteOrigin", fields: [originId], references: [id])
+  destinationId String
+  destination   Address   @relation("RouteDestination", fields: [destinationId], references: [id])
+
+  routeType     RouteType
+  label         String?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+  @@map("saved_routes")
+}
+
+model Trip {
+  id                String    @id @default(uuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  originLat         Float
+  originLng         Float
+  destinationLat    Float
+  destinationLng    Float
+
+  routeType         RouteType
+  distanceMeters    Int
+  durationSeconds   Int
+  fuelSavedMl       Int?
+  co2SavedGrams     Int?
+
+  startedAt         DateTime
+  completedAt       DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@map("trips")
+}
+
+model FavoritePlace {
+  id         String     @id @default(uuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addressId  String     @unique
+  address    Address    @relation(fields: [addressId], references: [id])
+  label      PlaceLabel @default(OTHER)
+  customName String?
+  createdAt  DateTime   @default(now())
+
+  @@index([userId])
+  @@map("favorite_places")
+}
+
+model TrafficSegment {
+  id              String          @id @default(uuid())
+  roadName        String
+  city            String
+  state           String
+  path            Unsupported("geography(LineString, 4326)")
+  severity        TrafficSeverity @default(LOW)
+  averageSpeedKph Float?
+  source          String
+  updatedAt       DateTime        @updatedAt
+  createdAt       DateTime        @default(now())
+
+  @@index([city, severity])
+  @@map("traffic_segments")
+}
+
+model NotificationLog {
+  id        String               @id @default(uuid())
+  userId    String
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   NotificationChannel
+  title     String
+  body      String
+  isRead    Boolean              @default(false)
+  createdAt DateTime             @default(now())
+
+  @@index([userId, isRead])
+  @@map("notification_logs")
+}
